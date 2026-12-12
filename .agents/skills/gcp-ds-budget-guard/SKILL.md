@@ -93,5 +93,5 @@ python .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py audit-sp
 
 Then verify in Cloud Console (or CLI) that:
 1. No **Colab Enterprise** runtimes remain connected/running.
-2. No **Dataproc Interactive Sessions** remain active (`gcloud dataproc sessions list --location="${REGION}"`).
+2. No **Dataproc Interactive Sessions** remain active (`gcloud beta dataproc sessions list --location="${REGION}"`).
 3. When finished with the lab, run `./infra/99_cleanup.sh` to delete the dataset.
