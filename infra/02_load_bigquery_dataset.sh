@@ -16,12 +16,14 @@ NUM_CUSTOMERS="${NUM_CUSTOMERS:-5000}"
 echo "==> Step 1: Generating deterministic AuraRetail dataset (${NUM_CUSTOMERS} customers)..."
 python3 data/generate_auraretail_data.py --customers "${NUM_CUSTOMERS}" --seed 42
 
-echo "==> Step 2: Creating BigQuery dataset ${PROJECT_ID}:${BQ_DATASET} (${BQ_LOCATION})..."
-bq --project_id="${PROJECT_ID}" mk \
-  --dataset \
-  --location="${BQ_LOCATION}" \
-  --description="AuraRetail omnichannel retail dataset for Gemini Data Science Agent walkthrough (Part 1)" \
-  "${PROJECT_ID}:${BQ_DATASET}" || true
+echo "==> Step 2: Ensuring BigQuery dataset ${PROJECT_ID}:${BQ_DATASET} (${BQ_LOCATION}) exists..."
+if ! bq --project_id="${PROJECT_ID}" show --dataset "${PROJECT_ID}:${BQ_DATASET}" >/dev/null 2>&1; then
+  bq --project_id="${PROJECT_ID}" mk \
+    --dataset \
+    --location="${BQ_LOCATION}" \
+    --description="AuraRetail omnichannel retail dataset for Gemini Data Science Agent walkthrough (Part 1)" \
+    "${PROJECT_ID}:${BQ_DATASET}"
+fi
 
 echo "==> Step 3: Loading raw tables into BigQuery..."
 bq --project_id="${PROJECT_ID}" load \
@@ -62,7 +64,7 @@ sed -e "s/{{PROJECT_ID}}/${PROJECT_ID}/g" -e "s/{{BQ_DATASET}}/${BQ_DATASET}/g" 
 
 echo "==> Dataset ready! Verify row counts:"
 bq --project_id="${PROJECT_ID}" query --use_legacy_sql=false "
-SELECT 'customers' AS tbl, COUNT(*) AS rows FROM \`${PROJECT_ID}.${BQ_DATASET}.customers\`
+SELECT 'customers' AS tbl, COUNT(*) AS row_count FROM \`${PROJECT_ID}.${BQ_DATASET}.customers\`
 UNION ALL SELECT 'orders', COUNT(*) FROM \`${PROJECT_ID}.${BQ_DATASET}.orders\`
 UNION ALL SELECT 'support_tickets', COUNT(*) FROM \`${PROJECT_ID}.${BQ_DATASET}.support_tickets\`
 UNION ALL SELECT 'web_events', COUNT(*) FROM \`${PROJECT_ID}.${BQ_DATASET}.web_events\`

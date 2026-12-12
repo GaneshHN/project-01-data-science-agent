@@ -42,6 +42,7 @@ for ROLE in "${ROLES[@]}"; do
   gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
     --member="${PRINCIPAL_EMAIL}" \
     --role="${ROLE}" \
+    --condition=None \
     --quiet >/dev/null
 done
 
