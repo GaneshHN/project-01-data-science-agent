@@ -71,7 +71,7 @@ Then validate `ML.EVALUATE` metrics against minimum quality gates (`roc_auc >= 0
 `f1_score >= 0.45`) using `check-gate`:
 
 ```bash
-bq --project_id="${PROJECT_ID}" query --use_legacy_sql=false --format=json \
+bq --quiet --project_id="${PROJECT_ID}" query --use_legacy_sql=false --format=json \
   "SELECT * FROM ML.EVALUATE(MODEL \`${PROJECT_ID}.${BQ_DATASET}.churn_boosted_tree_v1\`)" \
   | python .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py check-gate
 ```

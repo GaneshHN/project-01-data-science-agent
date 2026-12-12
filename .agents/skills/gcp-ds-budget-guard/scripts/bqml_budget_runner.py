@@ -116,6 +116,24 @@ def estimate_cost_usd(total_bytes: int, price_per_tib_usd: float = 6.25) -> floa
     return round((max(0, total_bytes) / BYTES_PER_TIB) * price_per_tib_usd, 6)
 
 
+def extract_json_value(raw: str, opener: str) -> dict | list:
+    """Extract the first valid JSON object or array from noisy CLI output."""
+    decoder = json.JSONDecoder()
+    expected_type = dict if opener == "{" else list
+    idx = 0
+    while True:
+        pos = raw.find(opener, idx)
+        if pos == -1:
+            raise ValueError(f"No valid JSON payload starting with {opener!r} found: {raw.strip()[:300]!r}")
+        try:
+            obj, _ = decoder.raw_decode(raw, pos)
+            if isinstance(obj, expected_type):
+                return obj
+        except json.JSONDecodeError:
+            pass
+        idx = pos + 1
+
+
 def dry_run_statement(sql: str, project_id: str, bq_bin: str = "bq") -> dict:
     """Run `bq query --dry_run --format=json` and return normalized byte/cost metadata."""
     cmd = [
@@ -140,11 +158,11 @@ def dry_run_statement(sql: str, project_id: str, bq_bin: str = "bq") -> dict:
             }
         raise RuntimeError(f"BigQuery dry-run failed (exit {res.returncode}): {combined}")
 
-    # `bq` may print Python dependency warnings before the JSON payload; extract the JSON object.
-    json_start = res.stdout.find("{")
-    if json_start == -1:
-        raise RuntimeError(f"Unexpected non-JSON dry-run output: {combined}")
-    payload = json.loads(res.stdout[json_start:])
+    # `bq` may print warnings or bracketed status text before the JSON payload.
+    try:
+        payload = extract_json_value(res.stdout, "{")
+    except ValueError as exc:
+        raise RuntimeError(f"Unexpected non-JSON dry-run output: {combined}") from exc
     stats = payload.get("statistics", {})
     total_bytes = int(stats.get("totalBytesProcessed", 0))
     return {
@@ -165,6 +183,7 @@ def execute_statement(
     """Execute a validated SQL statement via `bq query`."""
     cmd = [
         bq_bin,
+        "--quiet",
         f"--project_id={project_id}",
         "query",
         "--use_legacy_sql=false",
@@ -297,12 +316,11 @@ def cmd_run_sql(args: argparse.Namespace) -> int:
 
 def cmd_check_gate(args: argparse.Namespace) -> int:
     raw = Path(args.eval_json).read_text(encoding="utf-8") if args.eval_json else sys.stdin.read()
-    json_start = raw.find("[")
-    if json_start == -1:
-        snippet = raw.strip()[:300]
-        print(f"[FAIL] No JSON array found in ML.EVALUATE input. Output was: {snippet!r}", file=sys.stderr)
+    try:
+        rows = extract_json_value(raw, "[")
+    except ValueError as exc:
+        print(f"[FAIL] {exc}", file=sys.stderr)
         return 1
-    rows = json.loads(raw[json_start:])
     passed, msg = evaluate_churn_gate(rows, min_roc_auc=args.min_roc_auc, min_f1=args.min_f1)
     print(msg)
     return 0 if passed else 1

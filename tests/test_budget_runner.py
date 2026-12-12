@@ -97,8 +97,14 @@ class BudgetRunnerTests(unittest.TestCase):
             # Only the first dry-run call occurred; execution was blocked.
             self.assertEqual(mock_run.call_count, 1)
 
-    def test_evaluate_churn_gate(self) -> None:
-        ok, msg = runner.evaluate_churn_gate([{"roc_auc": 0.81, "f1_score": 0.56}])
+    def test_evaluate_churn_gate_and_noisy_json_extraction(self) -> None:
+        noisy = (
+            "Waiting on bqjob_r123 [0s] ...\n"
+            "[0m\n"
+            + json.dumps([{"roc_auc": 0.81, "f1_score": 0.56}])
+        )
+        rows = runner.extract_json_value(noisy, "[")
+        ok, msg = runner.evaluate_churn_gate(rows)
         self.assertTrue(ok)
         self.assertIn("PASSED", msg)
 
