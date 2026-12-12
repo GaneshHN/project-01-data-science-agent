@@ -286,10 +286,12 @@ def cmd_run_sql(args: argparse.Namespace) -> int:
         return 0
 
     for idx, stmt in enumerate(statements, start=1):
-        print(f"==> Executing statement {idx}/{len(statements)}...")
+        is_model_train = "CREATE" in stmt.upper() and "MODEL" in stmt.upper()
+        note = " (training BQML model; may take 1-3 min...)" if is_model_train else ""
+        print(f"==> Executing statement {idx}/{len(statements)}{note}...", flush=True)
         out = execute_statement(stmt, project_id, bq_bin=args.bq_bin, output_format="prettyjson")
         if out.strip():
-            print(out.strip())
+            print(out.strip(), flush=True)
     return 0
 
 
@@ -297,7 +299,8 @@ def cmd_check_gate(args: argparse.Namespace) -> int:
     raw = Path(args.eval_json).read_text(encoding="utf-8") if args.eval_json else sys.stdin.read()
     json_start = raw.find("[")
     if json_start == -1:
-        print("[FAIL] No JSON array found in ML.EVALUATE input.", file=sys.stderr)
+        snippet = raw.strip()[:300]
+        print(f"[FAIL] No JSON array found in ML.EVALUATE input. Output was: {snippet!r}", file=sys.stderr)
         return 1
     rows = json.loads(raw[json_start:])
     passed, msg = evaluate_churn_gate(rows, min_roc_auc=args.min_roc_auc, min_f1=args.min_f1)
