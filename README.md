@@ -50,6 +50,7 @@ project-01-data-science-agent/
 │   ├── IMPLEMENTATION_GUIDE.md                # Step-by-step hands-on execution & screenshot checklist
 │   └── images/                                # Architecture, workflow, and semantic-gap diagrams
 ├── tests/
+│   ├── test_budget_runner.py                # Offline unit tests for gcp-ds-budget-guard
 │   └── validate_project.py                    # Local syntax, data integrity, notebook & zero-secret checks
 ├── .env.example                               # Configuration template (copy to .env; never commit secrets)
 └── requirements.txt                           # Python dependencies (bigframes>=2.0.0, Spark Connect, etc.)
@@ -84,9 +85,17 @@ Follow the full step-by-step guide in **[`docs/IMPLEMENTATION_GUIDE.md`](docs/IM
 ### 5. Local Validation (No Cloud Spend Required)
 ```bash
 python3 tests/validate_project.py
+python3 -m unittest discover -s tests -v
 ```
 
-### 6. Teardown
+### 6. Budget-Guarded BQML Execution (`gcp-ds-budget-guard`)
+Use the built-in [`.agents/skills/gcp-ds-budget-guard/SKILL.md`](.agents/skills/gcp-ds-budget-guard/SKILL.md) skill (or run its CLI directly) to enforce dry-run scan byte caps before executing parameterized BQML templates:
+```bash
+python3 .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py preflight
+python3 .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py run-sql --file sql/02_bqml_churn_model.sql --max-mb 500
+```
+
+### 7. Teardown
 ```bash
 ./infra/99_cleanup.sh
 ```
