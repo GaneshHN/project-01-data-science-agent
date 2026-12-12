@@ -55,10 +55,10 @@ gcloud services list --enabled --filter="name:(bigquery OR cloudaicompanion OR d
 ```
 
 Expected output (with default `--customers 5000 --seed 42`):
-- `customers`: `5,000` rows (~21–24% churned, ~4% empty `age_band`, cryptic `cust_tier_cd` & `chnl_src_id`)
-- `orders`: ~`25,000+` rows (includes ~0.5% high-spend outliers, ~0.3% negative net amounts, cryptic `rev_adj_flg`)
-- `support_tickets`: ~`3,500+` rows (includes ~6% NULL `csat_score`)
-- `web_events`: ~`40,000+` rows (90-day session funnel)
+- `customers`: `5,000` rows (~19.3% churned, ~3.9% empty `age_band`, cryptic `cust_tier_cd` & `chnl_src_id`)
+- `orders`: `29,300` rows (includes ~0.5% high-spend outliers, ~0.3% negative net amounts, cryptic `rev_adj_flg`)
+- `support_tickets`: `2,493` rows (includes ~6.2% NULL `csat_score`)
+- `web_events`: `43,614` rows (90-day session funnel)
 - Views created: `v_customer_churn_features` and `v_daily_region_revenue`
 - Local CSV ready for DSA upload: `data/sample_marketing_campaigns.csv`
 

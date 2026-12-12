@@ -112,8 +112,12 @@ def check_images_and_docs() -> None:
     required_files = [
         "README.md",
         ".env.example",
+        ".gitattributes",
         ".gitignore",
         "requirements.txt",
+        ".agents/skills/gcp-ds-budget-guard/SKILL.md",
+        ".agents/skills/gcp-ds-budget-guard/references/budget_thresholds.md",
+        ".agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py",
         "config/custom_instructions.md",
         "data/sample_marketing_campaigns.csv",
         "notebooks/dsa_prompt_playbook.md",
@@ -121,6 +125,7 @@ def check_images_and_docs() -> None:
         "docs/images/architecture_diagram.jpg",
         "docs/images/day_in_the_life_workflow.jpg",
         "docs/images/semantic_gap_bridge.jpg",
+        "tests/test_budget_runner.py",
     ]
     for rel in required_files:
         p = ROOT / rel

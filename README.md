@@ -30,6 +30,9 @@ Using a realistic omnichannel retail domain (**AuraRetail** — 5,000 customers,
 
 ```text
 project-01-data-science-agent/
+├── .agents/skills/
+│   ├── auraretail-dsa-lab/                    # Interactive 8-stage guided lab skill
+│   └── gcp-ds-budget-guard/                   # Dry-run BigQuery budget guard, BQML runner & quality gate
 ├── config/
 │   └── custom_instructions.md                 # Enterprise Gemini Custom Instructions for Colab Enterprise
 ├── data/
@@ -89,10 +92,25 @@ python3 -m unittest discover -s tests -v
 ```
 
 ### 6. Budget-Guarded BQML Execution (`gcp-ds-budget-guard`)
-Use the built-in [`.agents/skills/gcp-ds-budget-guard/SKILL.md`](.agents/skills/gcp-ds-budget-guard/SKILL.md) skill (or run its CLI directly) to enforce dry-run scan byte caps before executing parameterized BQML templates:
+Use the built-in [`.agents/skills/gcp-ds-budget-guard/SKILL.md`](.agents/skills/gcp-ds-budget-guard/SKILL.md) skill (or run its CLI directly) to enforce dry-run scan byte caps, validate `ML.EVALUATE` quality gates, and audit 24h BigQuery bytes billed:
 ```bash
+# 1. Offline preflight ($0 spend)
 python3 .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py preflight
+
+# 2. Dry-run cost gate ($0 spend) & budget-approved BQML execution
 python3 .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py run-sql --file sql/02_bqml_churn_model.sql --max-mb 500
+python3 .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py run-sql --file sql/02_bqml_churn_model.sql --max-mb 500 --execute
+
+# 3. Model quality gate & 24h spend audit
+bq --quiet --project_id="${PROJECT_ID}" query --use_legacy_sql=false --format=json \
+  "SELECT * FROM ML.EVALUATE(MODEL \`${PROJECT_ID}.${BQ_DATASET}.churn_boosted_tree_v1\`)" \
+  | python3 .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py check-gate
+python3 .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py audit-spend
+```
+
+Install this skill in any other repository via:
+```bash
+npx skills add GaneshHN/project-01-data-science-agent --skill gcp-ds-budget-guard
 ```
 
 ### 7. Teardown

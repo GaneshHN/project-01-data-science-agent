@@ -1,0 +1,22 @@
+name: Validate Project & Budget Guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Project Validation & Secret Scan
+        run: python tests/validate_project.py
+      - name: Run Budget Guard Unit Tests
+        run: python -m unittest discover -s tests -v
+      - name: Run Budget Guard Preflight
+        run: python .agents/skills/gcp-ds-budget-guard/scripts/bqml_budget_runner.py preflight
