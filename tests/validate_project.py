@@ -85,7 +85,11 @@ def check_shell_scripts() -> None:
     scripts = sorted((ROOT / "infra").glob("*.sh"))
     assert len(scripts) == 3, "Expected 3 infra shell scripts"
     for script in scripts:
-        subprocess.run(["bash", "-n", str(script)], check=True)
+        subprocess.run(
+            ["bash", "-n", script.relative_to(ROOT).as_posix()],
+            cwd=ROOT,
+            check=True,
+        )
     print(f"[PASS] Shell script syntax verified ({len(scripts)} scripts)")
 
 
@@ -114,7 +118,6 @@ def check_images_and_docs() -> None:
         "data/sample_marketing_campaigns.csv",
         "notebooks/dsa_prompt_playbook.md",
         "docs/IMPLEMENTATION_GUIDE.md",
-        "docs/BLOG_POST.md",
         "docs/images/architecture_diagram.jpg",
         "docs/images/day_in_the_life_workflow.jpg",
         "docs/images/semantic_gap_bridge.jpg",

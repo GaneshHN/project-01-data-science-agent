@@ -48,7 +48,6 @@ project-01-data-science-agent/
 │   └── dsa_prompt_playbook.md                 # Copy-paste prompts & keyword triggers for DSA & Data Canvas
 ├── docs/
 │   ├── IMPLEMENTATION_GUIDE.md                # Step-by-step hands-on execution & screenshot checklist
-│   ├── BLOG_POST.md                           # Full publication-ready technical blog post
 │   └── images/                                # Architecture, workflow, and semantic-gap diagrams
 ├── tests/
 │   └── validate_project.py                    # Local syntax, data integrity, notebook & zero-secret checks
@@ -94,9 +93,6 @@ python3 tests/validate_project.py
 
 ---
 
-
----
-
 ## Interactive Guided Lab (Antigravity / Agent Skill)
 
 Instead of reading a static codelab, this repository ships with an **interactive Agent Skill** at [`.agents/skills/auraretail-dsa-lab/SKILL.md`](.agents/skills/auraretail-dsa-lab/SKILL.md).
@@ -107,9 +103,6 @@ Instead of reading a static codelab, this repository ships with an **interactive
 3. The agent will brief you on what you'll learn and build, ask your preferences (Co-pilot vs. Self-Paced), and guide you stage-by-stage with Yes/No confirmations, live verification checks, and built-in troubleshooting.
 
 > **Ready to use this on your own GCP project?** Install the decoupled **Tier 2 utility skill** [`gcp-bq-ds-workflow`](https://github.com/AbiramiSukumaran/gcp-agentic-data-skills/tree/main/skills/gcp-bq-ds-workflow) in any repository (`npx skills add AbiramiSukumaran/gcp-agentic-data-skills --skill gcp-bq-ds-workflow`).
-
-## Read the Full Technical Blog
-See **[`docs/BLOG_POST.md`](docs/BLOG_POST.md)** for the complete technical deep dive grounded in official Google Cloud documentation.
 
 ## Security Note
 This repository intentionally contains **zero credentials, project IDs, or PII**. All cloud identifiers are parameterized via `.env` (gitignored).

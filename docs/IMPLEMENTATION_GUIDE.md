@@ -1,6 +1,6 @@
 # Project 1 — Step-by-Step Implementation & Screenshot Guide
 
-This guide walks you through running **Project 1 (AuraRetail — Gemini Data Science Agent)** end-to-end in your own Google Cloud project, with exact console navigation, validation commands, troubleshooting notes, and a **Screenshot Capture Checklist** mapped directly to `docs/BLOG_POST.md`.
+This guide walks you through running **Project 1 (AuraRetail — Gemini Data Science Agent)** end-to-end in your own Google Cloud project, with exact console navigation, validation commands, troubleshooting notes, and a **Screenshot Capture Checklist**.
 
 ---
 
@@ -148,9 +148,9 @@ Also verify in **Colab Enterprise → Runtimes** and **Dataproc → Interactive 
 
 ---
 
-## Screenshot Capture Checklist (For `docs/BLOG_POST.md`)
+## Screenshot Capture Checklist
 
-When publishing your blog post, replace the six `[Screenshot: ...]` callouts in `docs/BLOG_POST.md` with your live GCP Console captures saved under `docs/images/`:
+Save your live GCP Console captures under `docs/images/` as you complete each stage:
 
 | # | Filename to Save | Console Screen to Capture |
 |---|---|---|
